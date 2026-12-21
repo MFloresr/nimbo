@@ -23,7 +23,7 @@
 	]);
 </script>
 
-<section aria-label="Datos del momento">
+<section aria-label="Datos del momento" data-guia="datos">
 	<dl class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-0">
 		{#each datos as x (x.etiqueta)}
 			<div class="col">

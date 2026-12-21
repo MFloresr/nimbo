@@ -7,7 +7,7 @@
 	let { horas }: { horas: Hora[] } = $props();
 </script>
 
-<section class="card" aria-labelledby="titulo-horas">
+<section class="card" aria-labelledby="titulo-horas" data-guia="horas">
 	<div class="card-body">
 		<h2 id="titulo-horas" class="h6 fw-semibold text-soft mb-3">Próximas horas</h2>
 		<ol class="horas list-unstyled m-0">

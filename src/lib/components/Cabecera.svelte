@@ -5,6 +5,7 @@
 	import { onDestroy } from 'svelte';
 	import { enlaceLugar, buscarLugares, type Lugar } from '$lib/meteo';
 	import { moverIndice } from '$lib/sugerencias';
+	import { iniciarGuia } from '$lib/guia';
 	import { preferencias, cambiarUnidad } from '$lib/unidad.svelte';
 
 	let { busqueda = '', onAviso }: { busqueda?: string; onAviso: (texto: string) => void } =
@@ -136,6 +137,7 @@
 
 		<form
 			class="buscador-form flex-grow-1 order-last order-md-0"
+			data-guia="buscador"
 			role="search"
 			method="GET"
 			action="/"
@@ -217,6 +219,7 @@
 				class="btn btn-suave rounded-circle d-flex align-items-center justify-content-center p-0"
 				aria-label="Usar mi ubicación"
 				title="Usar mi ubicación"
+				data-guia="ubicacion"
 				onclick={usarUbicacion}
 				disabled={localizando}
 			>
@@ -241,7 +244,27 @@
 					>
 				{/if}
 			</button>
-			<div class="btn-group unidades" role="group" aria-label="Unidad de temperatura">
+			<button
+				type="button"
+				class="btn btn-suave guia-boton rounded-pill d-flex align-items-center gap-2 px-3"
+				onclick={iniciarGuia}
+				title="Guía paso a paso"
+			>
+				<svg
+					width="18"
+					height="18"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+					><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7" /><path d="M12 17h.01" /></svg
+				>
+				Guía
+			</button>
+			<div class="btn-group unidades" role="group" aria-label="Unidad de temperatura" data-guia="unidades">
 				{#each ['C', 'F'] as const as u (u)}
 					<button
 						type="button"
@@ -322,6 +345,10 @@
 	.buscador .btn {
 		min-width: 88px;
 		min-height: 40px;
+	}
+	.guia-boton {
+		min-height: 44px;
+		font-weight: 600;
 	}
 	.unidades {
 		background: var(--n-card);

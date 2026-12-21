@@ -13,7 +13,7 @@
 	let lleno = $derived(!guardado && favoritos.lista.length >= 8);
 </script>
 
-<section class="card" aria-labelledby="lugar">
+<section class="card" aria-labelledby="lugar" data-guia="actual">
 	<button
 		type="button"
 		class="btn btn-suave favorito rounded-circle d-flex align-items-center justify-content-center p-0"

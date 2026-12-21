@@ -157,3 +157,75 @@ body:has(.nimbo[data-cond='nieve']) { background: #ebf0f5; }
 	outline-offset: 2px;
 	box-shadow: none;
 }
+
+/* Guía paso a paso (Driver.js). El globo cuelga de <body>, fuera de .nimbo: los colores del tema
+   se copian ahí al iniciar la guía (ver src/lib/guia.ts). El prefijo .driver-popover.guia-nimbo da
+   más especificidad que driver.css, que se carga después. */
+.driver-popover.guia-nimbo {
+	background: var(--n-bg);
+	color: var(--n-ink);
+	border: 1px solid var(--n-line);
+	border-radius: 22px;
+	padding: 18px 20px 16px;
+	max-width: min(340px, calc(100vw - 32px));
+	box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+	font-family: 'DM Sans Variable', system-ui, sans-serif;
+}
+.driver-popover.guia-nimbo .driver-popover-title {
+	font-family: 'Bricolage Grotesque Variable', 'DM Sans Variable', sans-serif;
+	font-size: 21px;
+	color: var(--n-ink);
+}
+.driver-popover.guia-nimbo .driver-popover-description {
+	color: var(--n-ink);
+	font-size: 15px;
+	line-height: 1.55;
+}
+.driver-popover.guia-nimbo .driver-popover-progress-text {
+	color: var(--n-soft);
+	font-size: 13px;
+}
+.driver-popover.guia-nimbo .driver-popover-close-btn {
+	color: var(--n-soft);
+	width: 36px;
+	height: 36px;
+	line-height: 36px;
+	top: 6px;
+	right: 6px;
+}
+.driver-popover.guia-nimbo .driver-popover-close-btn:hover,
+.driver-popover.guia-nimbo .driver-popover-close-btn:focus-visible {
+	color: var(--n-ink);
+}
+.driver-popover.guia-nimbo .driver-popover-footer-btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 0 16px;
+	border: 1px solid var(--n-line);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--n-ink);
+	font-size: 14px;
+	font-weight: 600;
+	text-shadow: none;
+}
+.driver-popover.guia-nimbo .driver-popover-next-btn {
+	background: var(--n-ink);
+	border-color: var(--n-ink);
+	color: var(--n-bg);
+}
+.driver-popover.guia-nimbo .driver-popover-footer-btn:focus-visible {
+	outline: 2px solid var(--n-ink);
+	outline-offset: 2px;
+}
+.driver-popover.guia-nimbo .driver-popover-arrow-side-top { border-top-color: var(--n-bg); }
+.driver-popover.guia-nimbo .driver-popover-arrow-side-bottom { border-bottom-color: var(--n-bg); }
+.driver-popover.guia-nimbo .driver-popover-arrow-side-left { border-left-color: var(--n-bg); }
+.driver-popover.guia-nimbo .driver-popover-arrow-side-right { border-right-color: var(--n-bg); }
+/* Si se escribe en el buscador con la guía abierta, las sugerencias quedan por encima del fondo oscuro
+   (el globo, con z-index mayor, sigue estando por delante). */
+.driver-active .sugerencias {
+	z-index: 20000;
+}
+

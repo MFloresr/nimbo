@@ -13,7 +13,7 @@
 	});
 </script>
 
-<section class="card h-100" aria-labelledby="titulo-dias">
+<section class="card h-100" aria-labelledby="titulo-dias" data-guia="semana">
 	<div class="card-body">
 		<h2 id="titulo-dias" class="h6 fw-semibold text-soft mb-2">Próximos 7 días</h2>
 		<ul class="list-group list-group-flush">
