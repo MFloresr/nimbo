@@ -1,7 +1,8 @@
 /**
  * Instalación de Nimbo como aplicación en el móvil o el ordenador.
  * Chrome, Edge y Android avisan con «beforeinstallprompt» (se guarda para lanzarlo desde nuestro botón).
- * iPhone y iPad no lo tienen: allí el botón enseña cómo hacerlo desde «Compartir».
+ * Si el navegador no avisa (iPhone, iPad, Chrome a veces, o dentro de WhatsApp o Instagram) el botón sigue ahí
+ * y enseña los pasos según el dispositivo.
  */
 interface EventoInstalacion extends Event {
 	prompt(): Promise<void>;
@@ -11,7 +12,8 @@ interface EventoInstalacion extends Event {
 export const instalacion = $state({
 	evento: null as EventoInstalacion | null,
 	instalada: false,
-	ios: false
+	ios: false,
+	android: false
 });
 
 let vigilando = false;
@@ -26,6 +28,7 @@ export function vigilarInstalacion() {
 	instalacion.ios =
 		/iphone|ipad|ipod/i.test(navigator.userAgent) ||
 		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	instalacion.android = /android/i.test(navigator.userAgent);
 
 	// El aviso puede llegar antes de que cargue la aplicación: app.html lo guarda en window.__instalacion
 	const guardado = (window as Window & { __instalacion?: Event }).__instalacion;
@@ -40,8 +43,8 @@ export function vigilarInstalacion() {
 	});
 }
 
-/** Si hay algo que ofrecer: el aviso del navegador o, en iPhone/iPad, las instrucciones. */
-export const puedeInstalar = () => !instalacion.instalada && (instalacion.evento !== null || instalacion.ios);
+/** El botón está siempre a la vista, salvo que la app ya esté instalada. */
+export const puedeInstalar = () => !instalacion.instalada;
 
 /** Lanza el cuadro de instalación del navegador. Devuelve true si la persona aceptó. */
 export async function instalar(): Promise<boolean> {
