@@ -55,7 +55,7 @@ src/
 
 ## Uso en local
 
-Requiere Node.js 22 o superior.
+Requiere Node.js 24 (Vercel construye con esa versión: `adapter-vercel` aún no admite Node 26).
 
 ```sh
 npm install

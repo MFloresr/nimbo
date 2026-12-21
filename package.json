@@ -31,6 +31,6 @@
 	"author": "Mario Flores Rodríguez",
 	"license": "MIT",
 	"engines": {
-		"node": ">=22"
+		"node": "24.x"
 	}
 }
