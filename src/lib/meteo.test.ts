@@ -6,10 +6,12 @@ import {
 	fechaLarga,
 	grados,
 	icono,
+	lugarDeNominatim,
 	puntoCardinal,
 	textoUV,
 	type RespuestaPrevision
 } from './meteo';
+import { MAX_FAVORITOS, alternarFavorito, esFavorito, leerFavoritos } from './favoritos';
 
 describe('condicion (tema de colores)', () => {
 	it('despejado de día es soleado y de noche es noche', () => {
@@ -68,6 +70,55 @@ describe('utilidades', () => {
 	it('crea el enlace de un lugar', () => {
 		const enlace = enlaceLugar({ nombre: 'Lleida', detalle: 'Cataluña, España', lat: 41.61674, lon: 0.62218 });
 		expect(enlace).toBe('/?lat=41.6167&lon=0.6222&lugar=Lleida&detalle=Catalu%C3%B1a%2C+Espa%C3%B1a');
+	});
+});
+
+describe('lugarDeNominatim (nombre real de "Tu ubicación")', () => {
+	it('usa la ciudad y deja comunidad y país como detalle', () => {
+		expect(
+			lugarDeNominatim({
+				address: { city: 'Barcelona', county: 'Barcelonés', state: 'Cataluña', country: 'España' }
+			})
+		).toEqual({ nombre: 'Barcelona', detalle: 'Cataluña, España' });
+	});
+	it('si no hay ciudad usa pueblo, aldea o comarca, por ese orden', () => {
+		expect(lugarDeNominatim({ address: { village: 'Arans', county: 'Andorra', country: 'Andorra' } }))
+			.toEqual({ nombre: 'Arans', detalle: 'Andorra' });
+		expect(lugarDeNominatim({ address: { county: 'Segrià', province: 'Lleida', country: 'España' } }))
+			.toEqual({ nombre: 'Segrià', detalle: 'Lleida, España' });
+	});
+	it('devuelve null si no hay un nombre utilizable', () => {
+		expect(lugarDeNominatim({ address: { country: 'España' } })).toBeNull();
+		expect(lugarDeNominatim({})).toBeNull();
+	});
+});
+
+describe('favoritos', () => {
+	const bcn = { nombre: 'Barcelona', detalle: 'Cataluña, España', lat: 41.3874, lon: 2.1686 };
+	const mad = { nombre: 'Madrid', detalle: 'Comunidad de Madrid, España', lat: 40.4165, lon: -3.7026 };
+
+	it('alternar añade y vuelve a quitar el mismo lugar', () => {
+		const con = alternarFavorito([], bcn);
+		expect(con).toEqual([bcn]);
+		expect(alternarFavorito(con, bcn)).toEqual([]);
+	});
+	it('coordenadas casi iguales cuentan como el mismo lugar (misma casilla de ~1 km)', () => {
+		expect(esFavorito([bcn], { lat: 41.3881, lon: 2.1701 })).toBe(true);
+		expect(esFavorito([bcn], mad)).toBe(false);
+	});
+	it('no pasa del máximo de favoritos', () => {
+		let lista: typeof bcn[] = [];
+		for (let i = 0; i < MAX_FAVORITOS + 3; i++) {
+			lista = alternarFavorito(lista, { ...bcn, nombre: `L${i}`, lat: i, lon: i });
+		}
+		expect(lista).toHaveLength(MAX_FAVORITOS);
+	});
+	it('leerFavoritos descarta datos corruptos y duplicados', () => {
+		expect(leerFavoritos(null)).toEqual([]);
+		expect(leerFavoritos('no es json')).toEqual([]);
+		expect(leerFavoritos('{"a":1}')).toEqual([]);
+		const guardado = JSON.stringify([bcn, bcn, { nombre: 'X', lat: 99, lon: 0 }, { lat: 1 }, mad]);
+		expect(leerFavoritos(guardado)).toEqual([bcn, mad]);
 	});
 });
 

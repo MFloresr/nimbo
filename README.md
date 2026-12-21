@@ -17,7 +17,8 @@ Aplicación del tiempo hecha con SvelteKit y Bootstrap. Muestra el tiempo actual
 ## Qué hace
 
 - Busca cualquier ciudad por su nombre. Si hay varias con el mismo nombre, las ofrece como alternativas.
-- Usa la ubicación del navegador si le das permiso.
+- Usa la ubicación del navegador si le das permiso y muestra el nombre real del lugar (por ejemplo «Barcelona»), no solo las coordenadas.
+- Guarda hasta 8 lugares favoritos con una estrella y los muestra en una barra para volver a ellos con un clic. Se guardan solo en tu navegador.
 - Muestra la temperatura, la sensación térmica, el viento, la humedad, el índice UV, la presión y la hora de amanecer y atardecer.
 - Previsión por horas con la probabilidad de lluvia, y previsión de 7 días con el rango de temperaturas de cada día.
 - Cambia entre °C y °F y recuerda la elección.
@@ -29,9 +30,10 @@ Aplicación del tiempo hecha con SvelteKit y Bootstrap. Muestra el tiempo actual
 - **SvelteKit 2** con **Svelte 5** (runas) y **TypeScript**.
 - **Bootstrap 5.3** para la rejilla y los componentes (navbar, cards, list-group, progress, btn-group). Los colores de cada tiempo se definen como variables CSS que sustituyen a las de Bootstrap.
 - **[Open-Meteo](https://open-meteo.com/)** para la previsión y el buscador de lugares. Es gratuito y no necesita clave de API.
+- **[Nominatim](https://nominatim.org/)** (OpenStreetMap) para averiguar el nombre del lugar a partir de las coordenadas, porque Open-Meteo no ofrece geocodificación inversa. La consulta la hace el servidor con las coordenadas redondeadas a ~1 km, y el resultado se guarda un día en la CDN.
 - Fuentes Bricolage Grotesque y DM Sans alojadas en la propia web (Fontsource), sin llamadas a Google Fonts.
 - Despliegue en **Vercel**, con las funciones en París y la página guardada 10 minutos en la CDN (Open-Meteo actualiza cada 15).
-- Pruebas con **Vitest** para la conversión de datos de Open-Meteo.
+- Pruebas con **Vitest** para la conversión de datos, el nombre del lugar y los favoritos.
 
 ## Estructura
 
@@ -41,10 +43,13 @@ src/
     meteo.ts            API de Open-Meteo y conversión de sus datos (códigos WMO, fechas, unidades)
     meteo.test.ts       pruebas de meteo.ts
     unidad.svelte.ts    unidad °C/°F compartida y guardada en el navegador
+    favoritos.ts        lógica pura de los favoritos (comparar, añadir, quitar, validar)
+    favoritos.svelte.ts favoritos compartidos y guardados en el navegador
     components/         Cabecera, Actual, Horas, Semana, Datos, iconos e ilustración
   routes/
     +page.ts            decide el lugar a partir de la URL y carga la previsión
     +page.svelte        página principal
+    api/lugar/          nombre del lugar a partir de unas coordenadas (Nominatim)
   app.css               temas de color por tiempo sobre las variables de Bootstrap
 ```
 
@@ -55,13 +60,14 @@ Requiere Node.js 22 o superior.
 ```sh
 npm install
 npm run dev       # servidor de desarrollo en http://localhost:5173
-npm test          # pruebas (15 pruebas de la conversión de datos de Open-Meteo)
+npm test          # pruebas (22: conversión de datos, nombre del lugar y favoritos)
 npm run check     # comprobación de tipos
 ```
 
 ## Créditos
 
 - Datos meteorológicos: [Open-Meteo.com](https://open-meteo.com/), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Nombres de lugar: © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL, a través de Nominatim.
 
 ## Autor
 

@@ -20,14 +20,21 @@
 		localizando = true;
 		navigator.geolocation.getCurrentPosition(
 			async (pos) => {
-				await goto(
-					enlaceLugar({
-						nombre: 'Tu ubicación',
-						detalle: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
-						lat: pos.coords.latitude,
-						lon: pos.coords.longitude
-					})
-				);
+				const { latitude: lat, longitude: lon } = pos.coords;
+				// Si no se puede averiguar el nombre, se queda "Tu ubicación" con las coordenadas
+				let lugar = {
+					nombre: 'Tu ubicación',
+					detalle: `${lat.toFixed(2)}, ${lon.toFixed(2)}`
+				};
+				try {
+					const res = await fetch(`/api/lugar?lat=${lat}&lon=${lon}`, {
+						signal: AbortSignal.timeout(5000)
+					});
+					if (res.ok) lugar = await res.json();
+				} catch {
+					/* sin red o demasiado lento: se usa el nombre genérico */
+				}
+				await goto(enlaceLugar({ ...lugar, lat, lon }));
 				localizando = false;
 			},
 			() => {

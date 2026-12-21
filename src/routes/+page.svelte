@@ -4,6 +4,8 @@
 	import { navigating } from '$app/state';
 	import { enlaceLugar, grados } from '$lib/meteo';
 	import { cargarUnidad } from '$lib/unidad.svelte';
+	import { favoritos, alternar, cargarFavoritos } from '$lib/favoritos.svelte';
+	import { mismoLugar } from '$lib/favoritos';
 	import Cabecera from '$lib/components/Cabecera.svelte';
 	import Actual from '$lib/components/Actual.svelte';
 	import Horas from '$lib/components/Horas.svelte';
@@ -30,7 +32,10 @@
 			: 'Nimbo · El tiempo'
 	);
 
-	onMount(cargarUnidad);
+	onMount(() => {
+		cargarUnidad();
+		cargarFavoritos();
+	});
 
 	// Al cambiar de lugar se borra el aviso de ubicación anterior
 	$effect(() => {
@@ -60,6 +65,27 @@
 	<main class="container-xxl pb-4" class:cargando={navigating.to !== null}>
 		{#if data.aviso || avisoLocal}
 			<div class="alert mb-4" role="status">{avisoLocal || data.aviso}</div>
+		{/if}
+
+		{#if favoritos.lista.length > 0}
+			<nav class="mb-4 small" aria-label="Lugares favoritos">
+				<span class="text-soft me-1">Favoritos:</span>
+				{#each favoritos.lista as fav (fav.lat + ',' + fav.lon)}
+					<span class="favorito-chip" class:actual={mismoLugar(fav, data.lugar)}>
+						<a
+							href={enlaceLugar(fav)}
+							aria-current={mismoLugar(fav, data.lugar) ? 'page' : undefined}>{fav.nombre}</a
+						>
+						<button
+							type="button"
+							class="quitar"
+							aria-label={`Quitar ${fav.nombre} de favoritos`}
+							title="Quitar de favoritos"
+							onclick={() => alternar(fav)}>×</button
+						>
+					</span>
+				{/each}
+			</nav>
 		{/if}
 
 		{#if data.alternativas.length > 0}
@@ -100,7 +126,8 @@
 
 		<footer class="d-flex flex-wrap justify-content-between gap-2 small text-soft mt-4">
 			<span>
-				Datos meteorológicos: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)
+				Datos meteorológicos: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) ·
+				Nombres de lugar: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
 			</span>
 			<span>
 				Hecho por <a href="https://mfloresr-portfolio.vercel.app">Mario Flores Rodríguez</a> ·
@@ -125,6 +152,34 @@
 		border-radius: 999px;
 		background: var(--n-card);
 		text-decoration: none;
+	}
+	.favorito-chip {
+		display: inline-flex;
+		align-items: center;
+		margin: 2px 4px;
+		border: 1px solid var(--n-line);
+		border-radius: 999px;
+		background: var(--n-card);
+	}
+	.favorito-chip.actual {
+		border-color: var(--n-ink);
+	}
+	.favorito-chip a {
+		padding: 8px 4px 8px 14px;
+		text-decoration: none;
+	}
+	.favorito-chip .quitar {
+		min-width: 36px;
+		min-height: 36px;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--n-soft);
+		font-size: 18px;
+		line-height: 1;
+	}
+	.favorito-chip .quitar:hover {
+		color: var(--n-ink);
 	}
 	.alternativa:hover {
 		border-color: var(--n-soft);

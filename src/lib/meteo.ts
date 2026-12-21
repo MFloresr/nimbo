@@ -289,6 +289,37 @@ export async function buscarLugares(f: Fetch, texto: string): Promise<Lugar[]> {
 	}));
 }
 
+/** Parte de la respuesta de Nominatim (OpenStreetMap) que usa la app. */
+export interface RespuestaNominatim {
+	address?: {
+		city?: string;
+		town?: string;
+		village?: string;
+		municipality?: string;
+		hamlet?: string;
+		suburb?: string;
+		county?: string;
+		state?: string;
+		province?: string;
+		country?: string;
+	};
+}
+
+/**
+ * Convierte la respuesta de Nominatim en nombre y detalle del lugar, con el mismo
+ * formato que el buscador ("Cataluña, España"). Devuelve null si no hay un nombre
+ * utilizable (mar abierto, desierto…).
+ */
+export function lugarDeNominatim(r: RespuestaNominatim): Pick<Lugar, 'nombre' | 'detalle'> | null {
+	const a = r.address;
+	if (!a) return null;
+	const nombre =
+		a.city ?? a.town ?? a.village ?? a.municipality ?? a.hamlet ?? a.suburb ?? a.county;
+	if (!nombre) return null;
+	const detalle = [a.state ?? a.province, a.country].filter(Boolean).join(', ');
+	return { nombre, detalle };
+}
+
 /** Enlace de la página para un lugar (así se puede compartir o guardar). */
 export function enlaceLugar(l: Lugar): string {
 	const q = new URLSearchParams({
