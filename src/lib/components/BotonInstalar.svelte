@@ -1,4 +1,4 @@
-<!-- Botón «Instalar»: solo aparece si se puede instalar y aún no está instalada. En iPhone/iPad explica el paso a paso. -->
+<!-- Botón «Instalar»: siempre a la vista mientras no esté instalada. Si el navegador no ofrece instalarla, explica el paso a paso según el dispositivo. -->
 <script lang="ts">
 	import { instalacion, instalar, puedeInstalar } from '$lib/instalar.svelte';
 
@@ -35,12 +35,25 @@
 {/if}
 
 <dialog bind:this={dialogo} class="instalar-dialogo" aria-labelledby="instalar-titulo">
-	<h2 id="instalar-titulo" class="display fs-5 fw-bold">Instala Nimbo en tu iPhone</h2>
-	<ol class="ps-3 mb-3">
-		<li>Abre esta página en <strong>Safari</strong>.</li>
-		<li>Pulsa el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba).</li>
-		<li>Elige <strong>«Añadir a pantalla de inicio»</strong> y confirma.</li>
-	</ol>
+	<h2 id="instalar-titulo" class="display fs-5 fw-bold">Instala Nimbo como app</h2>
+	{#if instalacion.ios}
+		<ol class="ps-3 mb-3">
+			<li>Abre esta página en <strong>Safari</strong>.</li>
+			<li>Pulsa el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba).</li>
+			<li>Elige <strong>«Añadir a pantalla de inicio»</strong> y confirma.</li>
+		</ol>
+	{:else if instalacion.android}
+		<ol class="ps-3 mb-3">
+			<li>Abre esta página en <strong>Chrome</strong> (no desde dentro de WhatsApp, Instagram u otra app).</li>
+			<li>Pulsa el menú <strong>⋮</strong> de arriba a la derecha.</li>
+			<li>Elige <strong>«Instalar aplicación»</strong> o <strong>«Añadir a la pantalla de inicio»</strong>.</li>
+		</ol>
+	{:else}
+		<ol class="ps-3 mb-3">
+			<li>Usa <strong>Chrome</strong> o <strong>Edge</strong>.</li>
+			<li>Pulsa el icono de instalar que sale a la derecha de la barra de direcciones, o el menú <strong>⋮</strong> y <strong>«Instalar…»</strong>.</li>
+		</ol>
+	{/if}
 	<p class="small mb-3">Se abrirá como una app, a pantalla completa y sin barra del navegador.</p>
 	<form method="dialog">
 		<button class="btn btn-nimbo rounded-pill px-4">Entendido</button>
