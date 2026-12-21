@@ -2,7 +2,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { navigating } from '$app/state';
-	import { enlaceLugar } from '$lib/meteo';
+	import { onDestroy } from 'svelte';
+	import { enlaceLugar, buscarLugares, type Lugar } from '$lib/meteo';
+	import { moverIndice } from '$lib/sugerencias';
 	import { preferencias, cambiarUnidad } from '$lib/unidad.svelte';
 
 	let { busqueda = '', onAviso }: { busqueda?: string; onAviso: (texto: string) => void } =
@@ -11,6 +13,74 @@
 	let texto = $derived(busqueda);
 	let localizando = $state(false);
 	let cargando = $derived(navigating.to !== null || localizando);
+
+	// Autocompletado: sugerencias de Open-Meteo mientras se escribe (combobox accesible).
+	// Sin JavaScript, el formulario sigue funcionando como una búsqueda normal.
+	const ID_LISTA = 'sugerencias';
+	const PAUSA_MS = 250;
+	let sugerencias = $state<Lugar[]>([]);
+	let activo = $state(-1);
+	let abierto = $state(false);
+	let espera: ReturnType<typeof setTimeout> | undefined;
+	let peticion: AbortController | undefined;
+
+	function cerrar() {
+		clearTimeout(espera);
+		peticion?.abort();
+		abierto = false;
+		activo = -1;
+	}
+
+	function alEscribir(valor: string) {
+		clearTimeout(espera);
+		peticion?.abort();
+		activo = -1;
+		const q = valor.trim();
+		if (q.length < 2) {
+			sugerencias = [];
+			abierto = false;
+			return;
+		}
+		// Se espera a que la persona haga una pausa: una petición por palabra, no por letra
+		espera = setTimeout(async () => {
+			const control = new AbortController();
+			peticion = control;
+			try {
+				const encontrados = await buscarLugares(fetch, q, control.signal);
+				if (control.signal.aborted) return;
+				sugerencias = encontrados;
+				abierto = encontrados.length > 0;
+			} catch {
+				// Sin red o cancelada: no se muestra nada y queda el botón Buscar
+				if (!control.signal.aborted) {
+					sugerencias = [];
+					abierto = false;
+				}
+			}
+		}, PAUSA_MS);
+	}
+
+	function alTeclear(e: KeyboardEvent) {
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			if (sugerencias.length === 0) return;
+			e.preventDefault();
+			abierto = true;
+			activo = moverIndice(activo, e.key === 'ArrowDown' ? 1 : -1, sugerencias.length);
+		} else if (e.key === 'Enter' && abierto && activo >= 0) {
+			e.preventDefault();
+			elegir(sugerencias[activo]);
+		} else if (e.key === 'Escape' && abierto) {
+			e.preventDefault(); // evita que el navegador vacíe el campo
+			cerrar();
+		}
+	}
+
+	function elegir(lugar: Lugar) {
+		cerrar();
+		goto(enlaceLugar(lugar));
+	}
+
+	onDestroy(cerrar);
 
 	function usarUbicacion() {
 		if (!('geolocation' in navigator)) {
@@ -93,7 +163,18 @@
 					autocomplete="off"
 					required
 					minlength="2"
+					role="combobox"
+					aria-autocomplete="list"
+					aria-expanded={abierto}
+					aria-controls={ID_LISTA}
+					aria-activedescendant={activo >= 0 ? `sug-${activo}` : undefined}
 					bind:value={texto}
+					oninput={(e) => alEscribir(e.currentTarget.value)}
+					onkeydown={alTeclear}
+					onfocus={() => {
+						if (sugerencias.length > 0 && texto.trim().length >= 2) abierto = true;
+					}}
+					onblur={cerrar}
 				/>
 				<button class="btn btn-nimbo px-3" type="submit" disabled={cargando}>
 					{#if navigating.to && !localizando}
@@ -103,6 +184,30 @@
 						Buscar
 					{/if}
 				</button>
+			</div>
+
+			{#if abierto}
+				<ul id={ID_LISTA} class="sugerencias" role="listbox" aria-label="Sugerencias de lugares">
+					{#each sugerencias as s, i (s.lat + ',' + s.lon)}
+						<!-- El teclado se maneja desde el campo (aria-activedescendant), no desde cada opción -->
+						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
+						<li
+							id={`sug-${i}`}
+							role="option"
+							aria-selected={i === activo}
+							class:activa={i === activo}
+							onmousedown={(e) => e.preventDefault()}
+							onmousemove={() => (activo = i)}
+							onclick={() => elegir(s)}
+						>
+							<span class="nombre">{s.nombre}</span>
+							{#if s.detalle}<span class="detalle">{s.detalle}</span>{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			<div class="visually-hidden" role="status" aria-live="polite">
+				{abierto ? `${sugerencias.length} sugerencias. Usa las flechas para elegir.` : ''}
 			</div>
 		</form>
 
@@ -154,6 +259,42 @@
 <style>
 	.buscador-form {
 		max-width: 560px;
+		position: relative;
+	}
+	.sugerencias {
+		position: absolute;
+		top: calc(100% + 6px);
+		left: 0;
+		right: 0;
+		z-index: 30;
+		margin: 0;
+		padding: 6px;
+		list-style: none;
+		/* --n-card es translúcido: se apoya sobre el fondo del tema para que no se transparente */
+		background: linear-gradient(var(--n-card), var(--n-card)), var(--n-bg);
+		border: 1px solid var(--n-line);
+		border-radius: 20px;
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+		color: var(--n-ink);
+	}
+	.sugerencias li {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 48px;
+		padding: 6px 14px;
+		border-radius: 14px;
+		cursor: pointer;
+	}
+	.sugerencias li.activa {
+		background: color-mix(in srgb, var(--n-ink) 10%, transparent);
+	}
+	.sugerencias .nombre {
+		font-weight: 600;
+	}
+	.sugerencias .detalle {
+		font-size: 0.85rem;
+		color: var(--n-soft);
 	}
 	.buscador {
 		background: var(--n-card);

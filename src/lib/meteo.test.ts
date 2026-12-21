@@ -11,6 +11,7 @@ import {
 	textoUV,
 	type RespuestaPrevision
 } from './meteo';
+import { moverIndice } from './sugerencias';
 import { MAX_FAVORITOS, alternarFavorito, esFavorito, leerFavoritos } from './favoritos';
 
 describe('condicion (tema de colores)', () => {
@@ -90,6 +91,23 @@ describe('lugarDeNominatim (nombre real de "Tu ubicación")', () => {
 	it('devuelve null si no hay un nombre utilizable', () => {
 		expect(lugarDeNominatim({ address: { country: 'España' } })).toBeNull();
 		expect(lugarDeNominatim({})).toBeNull();
+	});
+});
+
+describe('moverIndice (flechas en las sugerencias)', () => {
+	it('sin sugerencias no marca nada', () => {
+		expect(moverIndice(-1, 1, 0)).toBe(-1);
+		expect(moverIndice(2, -1, 0)).toBe(-1);
+	});
+	it('desde ninguna: abajo marca la primera y arriba la última', () => {
+		expect(moverIndice(-1, 1, 5)).toBe(0);
+		expect(moverIndice(-1, -1, 5)).toBe(4);
+	});
+	it('avanza y retrocede dando la vuelta por los extremos', () => {
+		expect(moverIndice(1, 1, 5)).toBe(2);
+		expect(moverIndice(4, 1, 5)).toBe(0);
+		expect(moverIndice(0, -1, 5)).toBe(4);
+		expect(moverIndice(0, 1, 1)).toBe(0);
 	});
 });
 

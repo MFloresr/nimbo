@@ -275,10 +275,14 @@ interface ResultadoGeo {
 	admin1?: string;
 }
 
-/** Busca lugares por nombre (hasta 6 resultados, en castellano). */
-export async function buscarLugares(f: Fetch, texto: string): Promise<Lugar[]> {
+/**
+ * Busca lugares por nombre (hasta 6 resultados, en castellano). Sirve también para
+ * el autocompletado: Open-Meteo acepta nombres incompletos ("Barce" → Barcelona).
+ * `senal` permite cancelar la petición si la persona sigue escribiendo.
+ */
+export async function buscarLugares(f: Fetch, texto: string, senal?: AbortSignal): Promise<Lugar[]> {
 	const q = new URLSearchParams({ name: texto, count: '6', language: 'es', format: 'json' });
-	const res = await f(`${GEOCODIFICACION}?${q}`);
+	const res = await f(`${GEOCODIFICACION}?${q}`, { signal: senal });
 	if (!res.ok) throw new Error(`Open-Meteo respondió ${res.status}`);
 	const datos: { results?: ResultadoGeo[] } = await res.json();
 	return (datos.results ?? []).map((r) => ({

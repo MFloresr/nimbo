@@ -16,7 +16,7 @@ Aplicación del tiempo hecha con SvelteKit y Bootstrap. Muestra el tiempo actual
 
 ## Qué hace
 
-- Busca cualquier ciudad por su nombre. Si hay varias con el mismo nombre, las ofrece como alternativas.
+- Busca cualquier ciudad por su nombre, con sugerencias mientras escribes (se manejan con el ratón o con las flechas y Enter). Si hay varias con el mismo nombre, las ofrece como alternativas.
 - Usa la ubicación del navegador si le das permiso y muestra el nombre real del lugar (por ejemplo «Barcelona»), no solo las coordenadas.
 - Guarda hasta 8 lugares favoritos con una estrella y los muestra en una barra para volver a ellos con un clic. Se guardan solo en tu navegador.
 - Muestra la temperatura, la sensación térmica, el viento, la humedad, el índice UV, la presión y la hora de amanecer y atardecer.
@@ -43,6 +43,7 @@ src/
     meteo.ts            API de Open-Meteo y conversión de sus datos (códigos WMO, fechas, unidades)
     meteo.test.ts       pruebas de meteo.ts
     unidad.svelte.ts    unidad °C/°F compartida y guardada en el navegador
+    sugerencias.ts      navegación con flechas por las sugerencias del buscador
     favoritos.ts        lógica pura de los favoritos (comparar, añadir, quitar, validar)
     favoritos.svelte.ts favoritos compartidos y guardados en el navegador
     components/         Cabecera, Actual, Horas, Semana, Datos, iconos e ilustración
@@ -60,7 +61,7 @@ Requiere Node.js 24 (Vercel construye con esa versión: `adapter-vercel` aún no
 ```sh
 npm install
 npm run dev       # servidor de desarrollo en http://localhost:5173
-npm test          # pruebas (22: conversión de datos, nombre del lugar y favoritos)
+npm test          # pruebas (25: conversión de datos, nombre del lugar, favoritos y teclado del buscador)
 npm run check     # comprobación de tipos
 ```
 
