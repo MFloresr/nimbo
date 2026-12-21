@@ -7,6 +7,7 @@
 	import { moverIndice } from '$lib/sugerencias';
 	import { iniciarGuia } from '$lib/guia';
 	import { preferencias, cambiarUnidad } from '$lib/unidad.svelte';
+	import BotonInstalar from './BotonInstalar.svelte';
 
 	let { busqueda = '', onAviso }: { busqueda?: string; onAviso: (texto: string) => void } =
 		$props();
@@ -264,6 +265,7 @@
 				>
 				Guía
 			</button>
+			<BotonInstalar />
 			<div class="btn-group unidades" role="group" aria-label="Unidad de temperatura" data-guia="unidades">
 				{#each ['C', 'F'] as const as u (u)}
 					<button

@@ -4,8 +4,12 @@
 	import '@fontsource-variable/dm-sans';
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.svg';
+	import { onMount } from 'svelte';
+	import { vigilarInstalacion } from '$lib/instalar.svelte';
 
 	let { children } = $props();
+
+	onMount(vigilarInstalacion);
 </script>
 
 <svelte:head>

@@ -33,6 +33,13 @@ export const PASOS_GUIA: PasoGuia[] = [
 		lado: 'bottom'
 	},
 	{
+		selector: '[data-guia="instalar"]',
+		titulo: 'Instálala como app',
+		descripcion:
+			'Añade Nimbo a tu pantalla de inicio y ábrela como cualquier app, a pantalla completa. Este paso solo aparece si tu dispositivo permite instalarla.',
+		lado: 'bottom'
+	},
+	{
 		selector: '[data-guia="actual"]',
 		titulo: 'El tiempo ahora',
 		descripcion:

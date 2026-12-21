@@ -5,6 +5,20 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<meta name="author" content="Mario Flores Rodríguez" />
+		<meta name="theme-color" content="#3b5566" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="Nimbo" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<script>
+			// Guarda el aviso de instalación si llega antes de que cargue la aplicación
+			addEventListener('beforeinstallprompt', (e) => {
+				e.preventDefault();
+				window.__instalacion = e;
+			});
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
